@@ -333,7 +333,7 @@ Importantly, we did not optimize our weights to target one period. Instead we op
 
 Python, pandas, NumPy and Jupyter, with prices and financial statements from Yahoo Finance (`yfinance`).
 
-Start with [`main.ipynb`](main.ipynb), the finished version. The other notebooks are earlier drafts.
+Everything is in [`main.ipynb`](main.ipynb), which reads the list of stocks from [`Tickers.csv`](Tickers.csv).
 
 ## Sources
 
