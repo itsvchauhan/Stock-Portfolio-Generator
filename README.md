@@ -322,7 +322,7 @@ Importantly, we did not optimize our weights to target one period. Instead we op
 
 ## What I worked on
 
-- **Growth portfolio:** built the strategy that returned 35.7% a year over the three-year backtest
+- **Growth portfolio:** built the strategy that returned 35.7% a year over the three-year backtest, with a Sharpe ratio of 1.47 against 1.22 for the S&P 500
 - **Low-risk portfolio:** reached 0.65% daily volatility, 35% below the S&P 500
 - **Statistics and scoring:** designed a 6-factor growth score, including momentum, Sharpe ratio and revenue growth, and a 4-factor risk score using beta, volatility, crash frequency and market cap
 - **Algorithms:** wrote the Python code that picks eligible stocks, weights them and works out fees within each portfolio's budget
