@@ -4,7 +4,7 @@
 
 **A robo-advisor that builds two investment portfolios from one list of stocks.** Portfolio A aims for the highest growth. Portfolio B aims for the lowest risk. The code reads the list, scores every stock, picks 10 to 20 of them and decides how much of each to buy.
 
-Built by Brian Zhang, Vansh Chauhan and Jenny Liu, November 2026. This is my fork of the [original repo](https://github.com/Moonlqht/Stock-Portfolio-Generator). The explanations below come from our write-up in the [final notebook](Team_11_Assignment_2026.ipynb).
+Built by Brian Zhang, Vansh Chauhan and Jenny Liu, November 2026. This is my fork of the [original repo](https://github.com/Moonlqht/Stock-Portfolio-Generator). The explanations below come from our write-up in the [final notebook](main.ipynb).
 
 ## Results at a glance
 
@@ -332,7 +332,7 @@ Importantly, we did not optimize our weights to target one period. Instead we op
 
 Python, pandas, NumPy and Jupyter, with prices and financial statements from Yahoo Finance (`yfinance`).
 
-Start with the [final notebook](Team_11_Assignment_2026.ipynb), our finished version. The other notebooks are earlier drafts.
+Start with the [final notebook](main.ipynb), our finished version. The other notebooks are earlier drafts.
 
 ## Sources
 
