@@ -322,12 +322,10 @@ Importantly, we did not optimize our weights to target one period. Instead we op
 
 ## What I worked on
 
-- Developing the strategy for the high-growth portfolio, then building and explaining it
-- Building and explaining the low-risk portfolio, together with my teammates
-- Converting US prices to Canadian dollars
-- Checking that every portfolio follows the rules, and exporting the final version
-- Comparing our results with equal weighting
-- Writing up the strategy and results in the notebook
+- **Growth portfolio:** built the strategy that returned 35.7% a year over the three-year backtest
+- **Low-risk portfolio:** reached 0.65% daily volatility, 35% below the S&P 500
+- **Statistics and scoring:** designed a 6-factor growth score, including momentum, Sharpe ratio and revenue growth, and a 4-factor risk score using beta, volatility, crash frequency and market cap
+- **Algorithms:** wrote the Python code that picks eligible stocks, weights them and works out fees within each portfolio's budget
 
 ## Built with
 
