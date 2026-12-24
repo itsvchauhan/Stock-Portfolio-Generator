@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="The growth portfolio returned 149.7% against 86.5% for the S&P 500. The low-risk portfolio had daily swings of 0.65% against 0.99%." width="100%">
+  <img src="docs/two-portfolios.svg" alt="The growth portfolio returned 149.7% against 86.5% for the S&P 500. The low-risk portfolio had daily swings of 0.65% against 0.99%." width="100%">
 </p>
 
 **A robo-advisor that builds two investment portfolios from one list of stocks.** Portfolio A aims for the highest growth. Portfolio B aims for the lowest risk. The code reads the list, scores every stock, picks 10 to 20 of them and decides how much of each to buy.
 
-Built by Brian Zhang, Vansh Chauhan and Jenny Liu, November 2026. This is my fork of the [original repo](https://github.com/Moonlqht/Stock-Portfolio-Generator). The explanations below come from our write-up in the [final notebook](main.ipynb).
+Built by Brian Zhang, Vansh Chauhan and Jenny Liu in November 2026. This is my fork of the [original repo](https://github.com/Moonlqht/Stock-Portfolio-Generator).
 
 ## Results at a glance
 
@@ -20,7 +20,7 @@ Over October 2, 2023 to September 30, 2026, using daily closing prices in Canadi
 
 *Daily standard deviation is how much a portfolio's value typically moves in a day. Lower is calmer. These are results on past prices, and historical results don't guarantee future performance.*
 
-**The rules for both portfolios:** 10 to 20 eligible stocks, at most 15% in any stock and at most 40% in any sector, with currency conversion and purchase fees paid from each portfolio's budget.
+**The rules for both portfolios:** 10 to 20 stocks, at most 15% in any stock and at most 40% in any sector, with currency conversion and purchase fees paid from the portfolio's budget.
 
 **Jump to:** [Portfolio A: Growth](#portfolio-a-growth) · [Portfolio B: Low risk](#portfolio-b-low-risk) · [What I worked on](#what-i-worked-on) · [Sources](#sources)
 
@@ -30,11 +30,11 @@ Over October 2, 2023 to September 30, 2026, using daily closing prices in Canadi
 
 ## Portfolio A: Growth
 
-Portfolio A aims for the highest expected return. Since future returns can't be predicted accurately by optimizing on past data, our strategy scores every eligible stock on current/historical signs of continued future growth, using more fundamentals and forward looking metrics to pick the highest scoring stocks, and gives more weight to the higher growth potential stocks.
+Portfolio A aims for the highest expected return. Since future returns can't be predicted accurately by optimizing on past data, our strategy scores every stock on current/historical signs of continued future growth, using more fundamentals and forward looking metrics to pick the highest scoring stocks, and gives more weight to the higher growth potential stocks.
 
 ### Stage 1: Collect the data
 
-The period chosen for our historical sampling/data was 2023-10-02 to 2026-09-30. We chose this because Portfolio A is a long-term growth strategy. This spans 3 years, and so gives a longer-term picture for statistics we will be using. Also, going further back, we noticed that some stocks were missing data we needed, some may not exist, and their businesses may not be similar to what they are today. 3 years is a good middle ground for how much data we can consider, and it's the same justification for the low risk portfolio using the same sampling period.
+The period chosen for our historical sampling/data was 2023-10-02 to 2026-09-30. We chose this because this is a long-term growth strategy. This spans 3 years, and so gives a longer-term picture for statistics we will be using. Also, going further back, we noticed that some stocks were missing data we needed, some may not exist, and their businesses may not be similar to what they are today. 3 years is a good middle ground for how much data we can consider, and it's the same justification for the low risk portfolio using the same sampling period.
 
 Notably, we download a treasury bill ETF (CBIL.TO), which stands in for the risk-free rate that we compare every stock against.
 
@@ -167,11 +167,11 @@ Growth score = -1.5   × (number of drops)
 
 <img src="docs/weighting.svg" alt="Example: eleven stocks are weighted by score. The top one is capped at 15 percent, the extra is shared by the others, and the eleventh gets nothing, leaving ten" width="100%">
 
-We rank every eligible stock from highest to lowest growth score, go down the list, and pick stocks in order. We take at most 3 from each sector to diversify against the business risk of any single industry: if one industry has bad news, at most 3 of our stocks are affected so overall there should still be some growth / positive returns. We keep picking until we have 11 stocks. We then take the growth scores of these 11 stocks and shift them down until the 11th (lowest-ranked) stock reaches a score of 0, then run our weighting algorithm.
+We rank every stock from highest to lowest growth score, go down the list, and pick stocks in order. We take at most 3 from each sector to diversify against the business risk of any single industry: if one industry has bad news, at most 3 of our stocks are affected so overall there should still be some growth / positive returns. We keep picking until we have 11 stocks. We then take the growth scores of these 11 stocks and shift them down until the 11th (lowest-ranked) stock reaches a score of 0, then run our weighting algorithm.
 
 It assigns each stock a weight in proportion to its new shifted score, so a stock that scored higher gets more weight (due to its higher long-term growth potential). We assign weights starting from the highest-scoring stocks first, making sure no stock gets more than 15% and no sector goes above 40%. If a stock would go over either limit, we cap it (at 15%, or at whatever weightage is left in its sector), and the leftover weight is shared among the remaining stocks in proportion to their scores. In the end, we drop the 11th stock since it ends up with a weight of 0%, leaving our final 10 stocks. 
 
-We wanted to end up with 10 stocks since that is the minimum under our rules, and our stocks are picked in order of growth score. Every additional stock would have a lower score and dilutes the portfolio's expected return. It would decrease risk, but also decrease returns, which we don't want.
+We wanted to end up with 10 stocks since that is the minimum in our rules, and our stocks are picked in order of growth score. Every additional stock would have a lower score and dilutes the portfolio's expected return. It would decrease risk, but also decrease returns, which we don't want.
 
 ### Did it work?
 
@@ -199,19 +199,19 @@ Portfolio B aims for the **lowest risk**, defined as the standard deviation of d
 
 We download data of the S&P 500 over the same period as our stock data. The closing prices of the index represent the market and are used to calculate beta.
 
-The period chosen for our historical sampling/data was 2023-10-02 to 2026-09-30. We chose this because Portfolio B is a long-term, low-risk portfolio. This spans 3 years, and so gives a longer-term picture for statistics we will be using. Also, going further back, we noticed that some stocks were missing data we needed, some may not exist, and their businesses may not be similar to what they are today. 3 years is a good middle ground for how much data we can consider, and it's the same justification for Portfolio A.
+The period chosen for our historical sampling/data was 2023-10-02 to 2026-09-30. We chose this because this is a long-term, low-risk portfolio. This spans 3 years, and so gives a longer-term picture for statistics we will be using. Also, going further back, we noticed that some stocks were missing data we needed, some may not exist, and their businesses may not be similar to what they are today. 3 years is a good middle ground for how much data we can consider, and it's the same justification for Portfolio A.
 
 We chose the S&P 500 since it is a very broad/diversified, market-cap-weighted index. It also represents the Canada and US markets overall pretty well (where all the stocks are coming from): while all S&P 500 stocks are US-based, the US market makes up the majority of the equity value in these two countries, so it is a reasonable choice, the same justification as for Portfolio A.
 
 ### Stage 2: Measure every stock
 
-For every eligible stock we calculate 4 statistics. **Open any one for how it works and why we chose it:**
+For every stock we calculate 4 statistics. **Open any one for how it works and why we chose it:**
 
 <details>
 <summary><b>1. Standard deviation of daily returns</b></summary>
 <br>
 
-This is how we define risk for this portfolio, so we start with this calculation. It is by definition a measure of the stock's volatility in its returns, where we used daily returns to increase the number of data points we have over a smaller historical period (since going too far back means businesses may not be similar to what they are today, making statistics misleading).
+This is how Portfolio B defines risk, so we start with this calculation. It is by definition a measure of the stock's volatility in its returns, where we used daily returns to increase the number of data points we have over a smaller historical period (since going too far back means businesses may not be similar to what they are today, making statistics misleading).
 
 </details>
 
@@ -221,7 +221,7 @@ This is how we define risk for this portfolio, so we start with this calculation
 
 Beta is calculated as the covariance of the stock's returns with the market divided by the market's variance. We use daily returns, with the S&P 500 converted to CAD so it matches our stock prices.
 
-While we can diversify our stocks to remove industry or business risk, this still would not remove market risk since all the stocks chosen are subject to shocks/volatility of the underlying market. So, to minimize the impacts of market risk, we focus on picking stocks with low beta (i.e. when the market moves in a direction, these stocks move less in that direction, compared to others). This is important because the portfolio is buy and hold, so in a market downturn, we don't exit the position, and we need our stocks to minimize losses to maintain stability in this potential situation.
+While we can diversify our stocks to remove industry or business risk, this still would not remove market risk since all the stocks chosen are subject to shocks/volatility of the underlying market. So, to minimize the impacts of market risk, we focus on picking stocks with low beta (i.e. when the market moves in a direction, these stocks move less in that direction, compared to others). This is important because the portfolio is buy and hold, so in a market downturn it does not exit its positions, and we need our stocks to minimize losses to maintain stability in this potential situation.
 
 </details>
 
@@ -294,13 +294,13 @@ Starting from equal weights, the optimizer tries moving 1% weight from one stock
 
 - **Trying many 1-year periods:** if we optimized for a single 1 year period, we would overfit to those events, and it would not reflect how the portfolio performs in the future, which has different events. Our strategy optimizes weights to work well across many different long-term periods.
 - **2% minimum weight:** Prevents weights that completely eradicate stocks, by giving meaningless weights near 0%, and overly relying on a few core stocks. Keeping some weighting in these stocks, rather than 0%, also helps maintain some diversification.
-- **Comparison to inflation rate:** Portfolio B is meant to conserve as much money as possible, over a long period of time. If it just held completely unvolatile low growth stocks, which we try to achieve, it would still have a negative real rate of return, i.e. it loses money due to inflation over time. So if theoretically a portfolio with 0 volatility could be obtained, it still wouldn't help conserve the value of the money, being as useless as cash at conserving it. So, we ensure that our weighted portfolio can beat the inflation rate in our historical sample to increase the chance that it can do this in the future. In our tests we found that our portfolio anyways had really high nominal returns due to markets / large cap stocks performing well, so this may not make much of an impact. However, if a truly low volatility portfolio is achieved with new tickers, real returns should be kept positive.
+- **Comparison to inflation rate:** Portfolio B aims to conserve as much money as possible, over a long period of time. If it just held completely unvolatile low growth stocks, which we try to achieve, it could still have a negative real rate of return, i.e. lose money due to inflation over time. So if theoretically a portfolio with 0 volatility could be obtained, it still wouldn't help conserve the value of the money, being as useless as cash at conserving it. So, we ensure that our weighted portfolio can beat the inflation rate in our historical sample to increase the chance that it can do this in the future. In our tests we found that our portfolio anyways had really high nominal returns due to markets / large cap stocks performing well, so this may not make much of an impact. However, if a truly low volatility portfolio is achieved with new tickers, real returns should be kept positive.
 
 </details>
 
 ### Did it work?
 
-Our weighting lowered the daily standard deviation from 0.74% to 0.65% compared to equal weighting, which is about 11% less volatile. Since we define risk as the standard deviation of daily returns, this shows our weighting helps achieve the portfolio's goal. There was no trade-off in return either which was surprising to us. Our portfolio returned 72.8% over the three years vs 59.6% for equal weighting, which is 13.1 percentage points more. This makes sense since our optimizer moved weight away from the more volatile stocks, and in this period those weren't the best performers either. But we wouldn't expect this in every period or in the future. Normally we'd expect a trade-off, especially with a ticker list that includes more volatile, higher-growth stocks.
+Our weighting lowered the daily standard deviation from 0.74% to 0.65% compared to equal weighting, which is about 11% less volatile. Since Portfolio B defines risk as the standard deviation of daily returns, this shows our weighting helps achieve that goal. There was no trade-off in return either which was surprising to us. Our portfolio returned 72.8% over the three years vs 59.6% for equal weighting, which is 13.1 percentage points more. This makes sense since our optimizer moved weight away from the more volatile stocks, and in this period those weren't the best performers either. But we wouldn't expect this in every period or in the future. Normally we'd expect a trade-off, especially with a ticker list that includes more volatile, higher-growth stocks.
 
 Looking at the correlation matrix of our selected stocks, none of the pairs had negative correlations. However, the portfolio includes several pairs with near-zero correlation, such as T.TO and LMT (0.012), RY.TO and MO (0.013), and TD.TO and MO (0.017). Since these stocks barely move together, their price swings partly cancel out, which lowers the portfolio's standard deviation further, showing that our picker captures this effect as intended.
 
@@ -322,9 +322,10 @@ Importantly, we did not optimize our weights to target one period. Instead we op
 
 ## What I worked on
 
+- Developing the strategy for the high-growth portfolio, then building and explaining it
+- Building and explaining the low-risk portfolio, together with my teammates
 - Converting US prices to Canadian dollars
 - Checking that every portfolio follows the rules, and exporting the final version
-- Building and explaining the low-risk portfolio, together with my teammates
 - Comparing our results with equal weighting
 - Writing up the strategy and results in the notebook
 
@@ -332,7 +333,7 @@ Importantly, we did not optimize our weights to target one period. Instead we op
 
 Python, pandas, NumPy and Jupyter, with prices and financial statements from Yahoo Finance (`yfinance`).
 
-Start with the [final notebook](main.ipynb), our finished version. The other notebooks are earlier drafts.
+Start with [`main.ipynb`](main.ipynb), the finished version. The other notebooks are earlier drafts.
 
 ## Sources
 
