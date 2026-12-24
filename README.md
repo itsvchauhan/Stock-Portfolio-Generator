@@ -163,6 +163,14 @@ Growth score = -1.5   × (number of drops)
              - 0.25   × (revenue growth std z-score)
 ```
 
+**Every stock's growth score** from the notebook, highest first:
+
+<details>
+<summary>Show the ranking</summary>
+<br>
+<img src="docs/screenshots/growth-scores.png" alt="Growth scores for every stock, led by LLY, SHOP.TO and CAT" width="300">
+</details>
+
 ### Stage 3: Decide how much of each to buy
 
 <img src="docs/animations/weighting.svg" alt="Example: eleven stocks are weighted by score. The top one is capped at 15 percent, the extra is shared by the others, and the eleventh gets nothing, leaving ten" width="100%">
@@ -174,6 +182,16 @@ It assigns each stock a weight in proportion to its new shifted score, so a stoc
 We wanted to end up with 10 stocks since that is the minimum in our rules, and our stocks are picked in order of growth score. Every additional stock would have a lower score and dilutes the portfolio's expected return. It would decrease risk, but also decrease returns, which we don't want.
 
 ### Did it work?
+
+**What it bought.** The final Portfolio A, then the notebook checking it against every rule:
+
+<img src="docs/screenshots/portfolio-a-holdings.png" alt="Portfolio A holdings: ten stocks with price, shares, value and weight" width="100%">
+
+<img src="docs/screenshots/rule-checks.png" alt="All six rule checks pass and the total cost is exactly 1,000,000 dollars" width="55%">
+
+<img src="docs/screenshots/portfolio-a-vs-equal.png" alt="Optimized weights against equal weights for Portfolio A" width="100%">
+
+<sub>Output from running <code>main.ipynb</code> on December 24, 2026. Yahoo Finance revises past prices, so figures can differ slightly from the tables above.</sub>
 
 Our weighting returned 4.2 percentage points more than equal weighting over three years. Our portfolio returned 149.7% over the three years. The tradeoff was that our daily standard deviation was higher (1.27% vs 1.12%). This makes sense since the weighted portfolio puts more money into faster growing but more volatile stocks, concentrated in fewer stocks too. Per unit of risk, equal weighting does better, but Portfolio A aims for the highest expected return, not risk-adjusted return, so we accept this.
 
@@ -299,6 +317,18 @@ Starting from equal weights, the optimizer tries moving 1% weight from one stock
 </details>
 
 ### Did it work?
+
+**What it bought.** The final Portfolio B:
+
+<img src="docs/screenshots/portfolio-b-holdings.png" alt="Portfolio B holdings: twelve stocks with price, shares, value and weight" width="100%">
+
+<img src="docs/screenshots/portfolio-b-vs-equal.png" alt="Optimized weights against equal weights for Portfolio B" width="100%">
+
+**How closely the stocks move together.** Lower numbers mean their swings cancel out more.
+
+<img src="docs/screenshots/correlations.png" alt="Correlation matrix of the twelve low-risk stocks" width="100%">
+
+<sub>Output from running <code>main.ipynb</code> on December 24, 2026. Yahoo Finance revises past prices, so figures can differ slightly from the tables above.</sub>
 
 Our weighting lowered the daily standard deviation from 0.74% to 0.65% compared to equal weighting, which is about 11% less volatile. Since Portfolio B defines risk as the standard deviation of daily returns, this shows our weighting helps achieve that goal. There was no trade-off in return either which was surprising to us. Our portfolio returned 72.8% over the three years vs 59.6% for equal weighting, which is 13.1 percentage points more. This makes sense since our optimizer moved weight away from the more volatile stocks, and in this period those weren't the best performers either. But we wouldn't expect this in every period or in the future. Normally we'd expect a trade-off, especially with a ticker list that includes more volatile, higher-growth stocks.
 
