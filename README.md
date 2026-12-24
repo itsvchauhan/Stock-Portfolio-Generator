@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/two-portfolios.svg" alt="The growth portfolio returned 149.7% against 86.5% for the S&P 500. The low-risk portfolio had daily swings of 0.65% against 0.99%." width="100%">
+  <img src="docs/animations/two-portfolios.svg" alt="The growth portfolio returned 149.7% against 86.5% for the S&P 500. The low-risk portfolio had daily swings of 0.65% against 0.99%." width="100%">
 </p>
 
 **A robo-advisor that builds two investment portfolios from one list of stocks.** Portfolio A aims for the highest growth. Portfolio B aims for the lowest risk. The code reads the list, scores every stock, picks 10 to 20 of them and decides how much of each to buy.
@@ -42,11 +42,11 @@ Notably, we download a treasury bill ETF (CBIL.TO), which stands in for the risk
 
 We calculate 6 metrics, each rewarding or penalizing a stock's overall growth score.
 
-<img src="docs/growth-score.svg" alt="How each signal counts towards the growth score: momentum plus 1, revenue growth plus 0.875, uneven revenue minus 0.25, dividends minus 0.375, a negative Sharpe ratio minus 0.4 and each sudden drop minus 1.5" width="100%">
+<img src="docs/animations/growth-score.svg" alt="How each signal counts towards the growth score: momentum plus 1, revenue growth plus 0.875, uneven revenue minus 0.25, dividends minus 0.375, a negative Sharpe ratio minus 0.4 and each sudden drop minus 1.5" width="100%">
 
 The first metric is one we created ourselves: how often a stock suddenly falls.
 
-<img src="docs/drops.svg" alt="Example: a price line is split into 15 day periods. One period falls 26 percent, so the stock loses 1.5 points" width="100%">
+<img src="docs/animations/drops.svg" alt="Example: a price line is split into 15 day periods. One period falls 26 percent, so the stock loses 1.5 points" width="100%">
 
 **Open any metric for how it works and why we chose it:**
 
@@ -165,7 +165,7 @@ Growth score = -1.5   × (number of drops)
 
 ### Stage 3: Decide how much of each to buy
 
-<img src="docs/weighting.svg" alt="Example: eleven stocks are weighted by score. The top one is capped at 15 percent, the extra is shared by the others, and the eleventh gets nothing, leaving ten" width="100%">
+<img src="docs/animations/weighting.svg" alt="Example: eleven stocks are weighted by score. The top one is capped at 15 percent, the extra is shared by the others, and the eleventh gets nothing, leaving ten" width="100%">
 
 We rank every stock from highest to lowest growth score, go down the list, and pick stocks in order. We take at most 3 from each sector to diversify against the business risk of any single industry: if one industry has bad news, at most 3 of our stocks are affected so overall there should still be some growth / positive returns. We keep picking until we have 11 stocks. We then take the growth scores of these 11 stocks and shift them down until the 11th (lowest-ranked) stock reaches a score of 0, then run our weighting algorithm.
 
@@ -262,13 +262,13 @@ Risk score = 0.3 × (std z-score)
 
 ### Stage 4: Pick the stocks
 
-<img src="docs/picker.svg" alt="Example: the safest stock swings 0.90 percent a day alone. Adding Stock A gives 0.86, Stock B 0.71 and Stock C 0.94, so Stock B is added and the search repeats" width="100%">
+<img src="docs/animations/picker.svg" alt="Example: the safest stock swings 0.90 percent a day alone. Adding Stock A gives 0.86, Stock B 0.71 and Stock C 0.94, so Stock B is added and the search repeats" width="100%">
 
 We start with the stock that has the lowest risk score. Then, one stock at a time, we add whichever remaining stock gives the lowest standard deviation for the new combined portfolio. Only stocks with a risk score below −0.5 (well below average risk) are considered at first, and at most 4 stocks can be coming from any one sector. The picker keeps adding stocks until no more stocks pass these limits. If that results in less than 10 stocks, the risk score cutoff is loosened in steps of 0.1, so riskier stocks can be considered slowly, and the riskiest stocks are only considered as a last resort to meet portfolio requirements.
 
 This works because of diversification. When one stock tends to rise as another falls, their movements partly cancel out:
 
-<img src="docs/mixing.svg" alt="Example: two jumpy stocks that move in opposite directions make a much calmer line when half the money is in each" width="100%">
+<img src="docs/animations/mixing.svg" alt="Example: two jumpy stocks that move in opposite directions make a much calmer line when half the money is in each" width="100%">
 
 <details>
 <summary><b>Why we made these choices</b></summary>
@@ -284,7 +284,7 @@ This works because of diversification. When one stock tends to rise as another f
 
 ### Stage 5: Optimize the weights
 
-<img src="docs/optimizer.svg" alt="A one year window steps through three years of prices, 24 times. Each time the weights are adjusted to lower the swings, then all 24 results are averaged" width="100%">
+<img src="docs/animations/optimizer.svg" alt="A one year window steps through three years of prices, 24 times. Each time the weights are adjusted to lower the swings, then all 24 results are averaged" width="100%">
 
 Starting from equal weights, the optimizer tries moving 1% weight from one stock to another. It makes the shift if it lowers overall portfolio volatility, theoretically if it was held over a 1 year period in the past. It keeps on doing this until the weights minimize volatility, computing the optimal weights for that 1 year hold. Then, it shifts by 1 month, to consider a new 1 year period, and does the same thing. Throughout the process, each stock keeps at least 2% weight, no stock can exceed 15%, and no sector can exceed 40%. If the weight change makes the portfolio's annual return (average over our sample) less than the inflation rate, it rejects that change. In the end, the average weights for each stock, as optimized for every 1 year period, is computed, giving final weights.
 
