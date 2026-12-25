@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/animations/two-portfolios.svg" alt="The growth portfolio returned 149.7% against 86.5% for the S&P 500. The low-risk portfolio had daily swings of 0.65% against 0.99%." width="100%">
+  <img src="docs/animations/two-portfolios.svg" alt="The growth portfolio returned 149.4% against 86.5% for the S&P 500. The low-risk portfolio had daily swings of 0.65% against 0.99%." width="100%">
 </p>
 
 **A robo-advisor that builds two investment portfolios from one list of stocks.** Portfolio A aims for the highest growth. Portfolio B aims for the lowest risk. The code reads the list, scores every stock, picks 10 to 20 of them and decides how much of each to buy.
@@ -12,7 +12,7 @@ Over October 2, 2023 to September 30, 2026, using daily closing prices in Canadi
 
 | | Three-year return | Daily standard deviation |
 | --- | --- | --- |
-| **Portfolio A: Growth, $1,000,000** | **149.7%** | 1.27% |
+| **Portfolio A: Growth, $1,000,000** | **149.4%** | 1.27% |
 | Same stocks, equal weights | 145.5% | 1.12% |
 | **Portfolio B: Low risk, $750,000** | 72.8% | **0.65%** |
 | Same stocks, equal weights | 59.6% | 0.74% |
@@ -193,9 +193,9 @@ We wanted to end up with 10 stocks since that is the minimum in our rules, and o
 
 <img src="docs/screenshots/portfolio-a-vs-equal.png" alt="Optimized weights against equal weights for Portfolio A" width="100%">
 
-<sub>Output from running <code>main.ipynb</code> on December 24, 2026. Yahoo Finance revises past prices, so figures can differ slightly from the tables above.</sub>
+<sub>Output from running <code>main.ipynb</code> on December 25, 2026. Yahoo Finance revises past prices, so figures can differ slightly from the tables above.</sub>
 
-Our weighting returned 4.2 percentage points more than equal weighting over three years. Our portfolio returned 149.7% over the three years. The tradeoff was that our daily standard deviation was higher (1.27% vs 1.12%). This makes sense since the weighted portfolio puts more money into faster growing but more volatile stocks, concentrated in fewer stocks too. Per unit of risk, equal weighting does better, but Portfolio A aims for the highest expected return, not risk-adjusted return, so we accept this.
+Our weighting returned 3.8 percentage points more than equal weighting over three years. Our portfolio returned 149.4% over the three years. The tradeoff was that our daily standard deviation was higher (1.27% vs 1.12%). This makes sense since the weighted portfolio puts more money into faster growing but more volatile stocks, concentrated in fewer stocks too. Per unit of risk, equal weighting does better, but Portfolio A aims for the highest expected return, not risk-adjusted return, so we accept this.
 
 We also outperformed the S&P 500 / market during this period, which had returns of 86.54%, but a much lower standard deviation of 0.9941%. It's the same tradeoff as above, more risk for higher returns.
 
@@ -408,7 +408,7 @@ Importantly, we did not optimize our weights to target one period. Instead we op
 
 ## What I worked on
 
-- **Growth portfolio:** built the strategy that returned 35.7% a year over the three-year backtest, with a Sharpe ratio of 1.47 against 1.22 for the S&P 500
+- **Growth portfolio:** built the strategy that returned 35.6% a year over the three-year backtest, with a Sharpe ratio of 1.48 against 1.22 for the S&P 500
 - **Low-risk portfolio:** reached 0.65% daily volatility, 34% below the S&P 500
 - **Statistics and scoring:** designed a 6-factor growth score, including momentum, Sharpe ratio and revenue growth, and a 4-factor risk score using beta, volatility, crash frequency and market cap
 - **Algorithms:** wrote the Python code that picks eligible stocks, weights them and works out fees within each portfolio's budget
