@@ -324,7 +324,7 @@ Starting from equal weights, the optimizer tries moving 1% weight from one stock
 
 <img src="docs/screenshots/portfolio-b-vs-equal.png" alt="Optimized weights against equal weights for Portfolio B" width="100%">
 
-**How closely the stocks move together.** Lower numbers mean their swings cancel out more.
+**How closely the stocks move together.** Lower numbers and greener cells mean their swings cancel out more.
 
 <img src="docs/screenshots/correlations.png" alt="Correlation matrix of the twelve low-risk stocks" width="100%">
 
