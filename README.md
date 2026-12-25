@@ -18,6 +18,8 @@ Over October 2, 2023 to September 30, 2026, using daily closing prices in Canadi
 | Same stocks, equal weights | 59.6% | 0.74% |
 | S&P 500 | 86.5% | 0.99% |
 
+Over the three years Portfolio A returned **35.6% a year**, with a **Sharpe ratio of 1.48** (return above the risk-free rate for each unit of risk). The S&P 500 returned 23.1% a year, with a Sharpe ratio of 1.22.
+
 *Daily standard deviation is how much a portfolio's value typically moves in a day. Lower is calmer. These are results on past prices, and historical results don't guarantee future performance.*
 
 **The rules for both portfolios:** 10 to 20 stocks, at most 15% in any stock and at most 40% in any sector, with currency conversion and purchase fees paid from the portfolio's budget.
@@ -54,7 +56,7 @@ The first metric is one we created ourselves: how often a stock suddenly falls.
 <summary><b>1. Number of drops</b></summary>
 <br>
 
-This is a future-predictive statistic we created. While std already looks at volatility, we specifically want to capture company risks that decrease value quickly. If a stock loses 20% within a few weeks due to company-specific news or shocks, such as earnings reports, similar events could happen again in the future. This accounts for non-market / business risk.
+We created this statistic as a rough warning sign of sudden losses. While std already looks at volatility, we specifically want to capture company risks that decrease value quickly. If a stock loses 20% within a few weeks due to company-specific news or shocks, such as earnings reports, similar events could happen again in the future. This accounts for non-market / business risk.
 
 We split our sample into 15 trading day periods (about 3 trading weeks) and count how many times the stock fell by 20% or more within one of those periods. Stocks that dropped suddenly more often in the past have faced more company-specific news or shocks, such as earnings reports or regulation.
 
@@ -84,7 +86,7 @@ Our momentum calculation window ends one month before our price data does, which
 <summary><b>3. Dividends paid</b></summary>
 <br>
 
-We find each dividend payment a stock makes during our sample period and divide it by the stock's price on the ex-dividend date to calculate what we call "dividend yield." Each of these yields is then weighted by how recent it is using a half life of 1 trading year. We then sum up these weighted yields over the sample period for each stock.
+We find each dividend payment a stock makes during our sample period and divide it by the stock's price on the ex-dividend date to calculate what we call "dividend yield." Each of these yields is then weighted by how recent it is using a half life of 1 trading year (a payment from a year ago counts half as much as one today). We then sum up these weighted yields over the sample period for each stock.
 
 **Why we penalize dividends:** Paying dividends is a signal for slower growth / maturity: companies can optionally pay dividends. Companies that have investments / growth opportunities to seize (have better ways to use the cash productively) reinvest into the business rather than paying dividends. A company paying dividends does so when it often has nothing better to do with the cash (than to appease investors). Thus, a company paying dividends is less likely to reinvest in the business for future growth, and is expected to increase less in share price in the future, as they are not actively trying to grow the value of the company as much as other companies.
 
@@ -117,6 +119,8 @@ We don't reward stocks that pass, since a high Sharpe ratio can come from low vo
 This measures how fast a company's yearly revenue (not price) grows on average each year. We use yfinance to pull financial statements from the past 3 years for this.
 
 > CAGR = (latest yearly revenue / oldest yearly revenue) ^ (1 / number of years) - 1
+
+This is the standard compound annual growth rate formula (Martin, 2025).
 
 We use CAGR instead of a simple average since average annual return tends to overstate actual growth and CAGR is a more realistic and conservative figure (Brock, 2025). This happens because each year's percentage change is measured from a different starting amount for that year. CAGR only uses the start and end values of revenue, giving a steady yearly growth rate.
 
@@ -181,7 +185,11 @@ We rank every stock from highest to lowest growth score, go down the list, and p
 
 It assigns each stock a weight in proportion to its new shifted score, so a stock that scored higher gets more weight (due to its higher long-term growth potential). We assign weights starting from the highest-scoring stocks first, making sure no stock gets more than 15% and no sector goes above 40%. If a stock would go over either limit, we cap it (at 15%, or at whatever weightage is left in its sector), and the leftover weight is shared among the remaining stocks in proportion to their scores. In the end, we drop the 11th stock since it ends up with a weight of 0%, leaving our final 10 stocks. 
 
+Why start with 11: if the 10th stock were the zero point, it would get no money and we would hold only 9. Using the first stock left out as zero gives all 10 some weight, in proportion to how far they beat it.
+
 We wanted to end up with 10 stocks since that is the minimum in our rules, and our stocks are picked in order of growth score. Every additional stock would have a lower score and dilutes the portfolio's expected return. It would decrease risk, but also decrease returns, which we don't want.
+
+</details>
 
 ### Did it work?
 
@@ -201,19 +209,19 @@ We also outperformed the S&P 500 / market during this period, which had returns 
 
 Importantly, we did not optimize our weights or stock picks to maximize returns alone over this period. These were chosen using financial fundamentals and signals for growth. This reduces the risk that our results are overfitted to this period, and makes it more likely that the portfolio performs similarly in other periods. However, since our momentum and Sharpe are based on this period, it's not guaranteed that the same results would occur in the future (i.e. historical results don't guarantee future performance).
 
-</details>
-
 ### What could go wrong
 
 <details>
-<summary><b>Three risks: diversification, company size and momentum</b></summary>
+<summary><b>Risks: testing on past data, diversification, company size and momentum</b></summary>
 <br>
 
-- **Not really much diversification:** Although our sector cap limits each sector to 3 stocks, stocks within the same sector tend to be closely correlated, since they're affected by the same industry news and regulation. A single sector can still make up to 40% of the portfolio, so a shock in a sector could reduce returns on much of the portfolio. On top of this, our weighting concentrates investment into the top stocks which further risks the strategy if any of those face poor performance or business problems in the future. Even worse would be a marketwide downturn, since we didn't focus on reducing market risk.
+- **Tested on the data it was built from:** we scored the stocks using the same three years we measure returns over, so the backtest is likely better than what the strategy would do on new data.
+
+- **Limited diversification:** Although our sector cap limits each sector to 3 stocks, stocks within the same sector tend to be closely correlated, since they're affected by the same industry news and regulation. A single sector can still make up to 40% of the portfolio, so a shock in a sector could reduce returns on much of the portfolio. On top of this, our weighting concentrates investment into the top stocks which further risks the strategy if any of those face poor performance or business problems in the future. Even worse would be a marketwide downturn, since we didn't focus on reducing market risk.
 
 - **Raw company size missing:** One factor that our portfolio doesn't consider is the raw company size through market cap. This means that a penny stock with high momentum could be chosen, but there was no differentiation from a company with magnitudes higher revenue. Thus, if the portfolio ends up carrying too many penny stocks / startups, these funds are a lot more risky, and are much more likely to fail in the future, which could ruin portfolio growth. But from our stock samples and testing, it doesn't seem like a large problem.
 
-- **Momentum can reverse sharply:** we weight momentum the highest, but if the market sentiment shifts on large momentum stocks, historical high return stocks can turn into declining stocks in the future. Since Portfolio A is buy and hold, it would be exposed to the full decline.
+- **Momentum can reverse sharply:** We weight momentum the highest, but if the market sentiment shifts on large momentum stocks, historical high return stocks can turn into declining stocks in the future. Since Portfolio A is buy and hold, it would be exposed to the full decline.
 
 </details>
 
@@ -233,7 +241,7 @@ We compare every stock with the S&P 500 over the same three years.
 
 We download data of the S&P 500 over the same period as our stock data. The closing prices of the index represent the market and are used to calculate beta.
 
-The period chosen for our historical sampling/data was 2023-10-02 to 2026-09-30. We chose this because this is a long-term, low-risk portfolio. This spans 3 years, and so gives a longer-term picture for statistics we will be using. Also, going further back, we noticed that some stocks were missing data we needed, some may not exist, and their businesses may not be similar to what they are today. 3 years is a good middle ground for how much data we can consider, and it's the same justification for Portfolio A.
+We use the same 2023-10-02 to 2026-09-30 window as Portfolio A, for the same reasons. It is also a long enough stretch for a long-term, low-risk portfolio.
 
 We chose the S&P 500 since it is a very broad/diversified, market-cap-weighted index. It also represents the Canada and US markets overall pretty well (where all the stocks are coming from): while all S&P 500 stocks are US-based, the US market makes up the majority of the equity value in these two countries, so it is a reasonable choice, the same justification as for Portfolio A.
 
@@ -265,9 +273,9 @@ While we can diversify our stocks to remove industry or business risk, this stil
 <summary><b>3. Number of drops</b></summary>
 <br>
 
-This is a future-predictive statistic we created. While std already looks at volatility, we specifically want to capture company risks that decrease value quickly. If a stock loses 20% within a week due to company-specific news or shocks, such as earnings reports, similar events could happen again in the future. This accounts for non-market / business risk.
+We created this statistic as a rough warning sign of sudden losses. While std already looks at volatility, we specifically want to capture company risks that decrease value quickly. If a stock loses 20% within a week due to company-specific news or shocks, such as earnings reports, similar events could happen again in the future. This accounts for non-market / business risk.
 
-We split our sample into 5 trading day periods (about 1 trading week) and count how many times the stock fell by 20% or more within one of those periods. Stocks that dropped suddenly more often in the past have faced more company-specific news or shocks, such as earnings reports or regulation.
+This is the same idea as in Portfolio A, with a tighter window on purpose: a week instead of three, to catch only the sharpest falls. We split our sample into 5 trading day periods (about 1 trading week) and count how many times the stock fell by 20% or more within one of those periods. Stocks that dropped suddenly more often in the past have faced more company-specific news or shocks, such as earnings reports or regulation.
 
 If the market as a whole declines sharply within 1 week in our sample, many stocks are penalized at once, so it doesn't change the rankings much. However, if a specific stock or industry declines sharply while others don't, our penalty helps differentiate which stocks to pick. This directly captures non-market risks like poor management decisions or shocks from news, which can characterize certain stocks and industries since they occur more frequently for them than for others.
 
@@ -288,7 +296,7 @@ Each stock is given a risk score, where lower is safer. Stocks are sorted from s
 ```text
 Risk score = 0.3 × (std z-score)
            + 0.7 × (beta z-score)
-           + 10  × (number of crashes)
+           + 10  × (number of drops)
            + 10  × (1 if market cap < $20B CAD)
 ```
 
@@ -328,9 +336,9 @@ This works because of diversification. When one stock tends to rise as another f
 <summary><b>Why we made these choices</b></summary>
 <br>
 
-- **Choosing by portfolio std:** std of a portfolio is not equal to the average of the stocks individual stds. It is usually less than this, which is the benefit of diversification, and this idea leads the whole picking process. How much lower depends on how the stocks move together (correlation): if one stock tends to rise when another falls, for instance if their industries react differently to the same news, their movements partly cancel out. By measuring the standard deviation of the combined portfolio at each step, the picker captures the benefits of these offsetting relationships, which cannot be seen just by looking at individual statistics of each stock alone.
+- **Choosing by portfolio std:** The std of a portfolio is not equal to the average of the stocks individual stds. It is usually less than this, which is the benefit of diversification, and this idea leads the whole picking process. How much lower depends on how the stocks move together (correlation): if one stock tends to rise when another falls, for instance if their industries react differently to the same news, their movements partly cancel out. By measuring the standard deviation of the combined portfolio at each step, the picker captures the benefits of these offsetting relationships, which cannot be seen just by looking at individual statistics of each stock alone.
 - **Equal weighting combined portfolios:** At each step, we compute the std of an equal-weighted portfolio of the stocks chosen so far, plus the candidate. Early on, each new stock is a large share of this small portfolio, so the picker favours stocks that are stable on their own, setting up a core of stable stocks as a baseline. As more stocks are added, each new stock's share shrinks, so the picker focuses more on how the candidate correlates with the ultra safe stocks already chosen, to further reduce standard deviation.
-- **Starting from lowest risk scored stock:** adding a riskier stock to a stabler stock in a portfolio can raise the std of the overall portfolio, from the std of the stabler stock alone. To account for this, we start off with the lowest risk stock and add stocks one at a time, choosing the stock which gives us the lowest combined portfolio std at each round. Sometimes this increases or decreases the combined portfolio's std, but it is always the best option available at that step.
+- **Starting from lowest risk scored stock:** Adding a riskier stock to a stabler stock in a portfolio can raise the std of the overall portfolio, from the std of the stabler stock alone. To account for this, we start off with the lowest risk stock and add stocks one at a time, choosing the stock which gives us the lowest combined portfolio std at each round. Sometimes this increases or decreases the combined portfolio's std, but it is always the best option available at that step.
 - **Score cutoff of -0.5:** Testing with the picker, we found that without a cutoff, it picks the riskiest stocks because they often offset the calmer ones. We want to avoid choosing these risky stocks too early, so we restrict the picker to safer ones first, with safer ones still possibly offsetting each other. Gradually loosening it ensures at least 10 stocks are chosen.
 - **4 stocks per sector:** In the most restrictive case, we want at most 40% of 10 stocks in any sector. So this cap helps meet portfolio requirements (40% of 10 = 4). It also forces the portfolio to hold across industries and protect against sector-specific events/shocks (eg., regulation changes, outlook of an industry, etc.). This is added diversification and mitigation of business / non-systemic risk.
 
@@ -354,9 +362,9 @@ Starting from equal weights, the optimizer tries moving 1% weight from one stock
 <summary><b>Why we made these choices</b></summary>
 <br>
 
-- **Trying many 1-year periods:** if we optimized for a single 1 year period, we would overfit to those events, and it would not reflect how the portfolio performs in the future, which has different events. Our strategy optimizes weights to work well across many different long-term periods.
+- **Trying many 1-year periods:** If we optimized for a single 1 year period, we would overfit to those events, and it would not reflect how the portfolio performs in the future, which has different events. Our strategy optimizes weights to work well across many different long-term periods.
 - **2% minimum weight:** Prevents weights that completely eradicate stocks, by giving meaningless weights near 0%, and overly relying on a few core stocks. Keeping some weighting in these stocks, rather than 0%, also helps maintain some diversification.
-- **Comparison to inflation rate:** Portfolio B aims to conserve as much money as possible, over a long period of time. If it just held completely unvolatile low growth stocks, which we try to achieve, it could still have a negative real rate of return, i.e. lose money due to inflation over time. So if theoretically a portfolio with 0 volatility could be obtained, it still wouldn't help conserve the value of the money, being as useless as cash at conserving it. So, we ensure that our weighted portfolio can beat the inflation rate in our historical sample to increase the chance that it can do this in the future. In our tests we found that our portfolio anyways had really high nominal returns due to markets / large cap stocks performing well, so this may not make much of an impact. However, if a truly low volatility portfolio is achieved with new tickers, real returns should be kept positive.
+- **Comparison to inflation rate:** Portfolio B aims to conserve as much money as possible, over a long period of time. If it just held completely unvolatile low growth stocks, which we try to achieve, it could still have a negative real rate of return, i.e. lose money due to inflation over time. So if theoretically a portfolio with 0 volatility could be obtained, it still wouldn't help conserve the value of the money, being as useless as cash at conserving it. So, we ensure that our weighted portfolio can beat the inflation rate in our historical sample to increase the chance that it can do this in the future. In our tests we found that our portfolio had very high nominal returns anyway due to markets / large cap stocks performing well, so this may not make much of an impact. However, if a truly low volatility portfolio is achieved with new tickers, real returns should be kept positive.
 
 </details>
 
@@ -392,7 +400,9 @@ Importantly, we did not optimize our weights to target one period. Instead we op
 <summary><b>Risks and limits</b></summary>
 <br>
 
-- **The past may not represent the future:** all of our stats come from 1 period of past data, for simplification. For instance, the data does not include a full market crisis like 2008, which could be good for informing how this portfolio would perform in such a severe downturn, as this is a long-term portfolio and strategy. Our beta-based ranking can reduce this risk but cannot completely remove market risk.
+- **Tested on the data it was built from:** the optimizer compares each one-year window against inflation using returns averaged over all three years, and we measure results on those same years. The numbers are in-sample, so expect weaker ones on new data.
+
+- **The past may not represent the future:** All of our stats come from 1 period of past data, for simplification. For instance, the data does not include a full market crisis like 2008, which could be good for informing how this portfolio would perform in such a severe downturn, as this is a long-term portfolio and strategy. Our beta-based ranking can reduce this risk but cannot completely remove market risk.
 
 - **Concentration in sectors:** Our portfolio in testing ended up with many stocks in consumer staples, healthcare, large banks, and telecom. For example, we hold three Canadian stocks, T.TO, RY.TO, TD.TO, which make up about 43% of the portfolio and all depend on the Canadian economy and interest rates, so a Canadian market downturn would cause declines in all of them together. Similarly, our healthcare stocks (ABT, PFE, ABBV, MRK) could all be hurt by the same event.
 
