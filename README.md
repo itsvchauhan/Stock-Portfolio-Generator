@@ -163,17 +163,19 @@ Growth score = -1.5   × (number of drops)
              - 0.25   × (revenue growth std z-score)
 ```
 
-**Every stock's growth score** from the notebook, highest first:
+**Every stock's growth score** from the notebook. The ten in green made it into Portfolio A.
 
-<details>
-<summary>Show the ranking</summary>
-<br>
-<img src="docs/screenshots/growth-scores.png" alt="Growth scores for every stock, led by LLY, SHOP.TO and CAT" width="300">
-</details>
+<img src="docs/screenshots/growth-scores.png" alt="Bar chart of growth scores for every stock, with the ten in Portfolio A in green, led by LLY, SHOP.TO and CAT" width="100%">
 
 ### Stage 3: Decide how much of each to buy
 
 <img src="docs/animations/weighting.svg" alt="Example: eleven stocks are weighted by score. The top one is capped at 15 percent, the extra is shared by the others, and the eleventh gets nothing, leaving ten" width="100%">
+
+We take the highest scores, at most 3 per sector, and give higher scores more money, up to 15% in one stock and 40% in one sector.
+
+<details>
+<summary><b>How stocks are picked and weighted</b></summary>
+<br>
 
 We rank every stock from highest to lowest growth score, go down the list, and pick stocks in order. We take at most 3 from each sector to diversify against the business risk of any single industry: if one industry has bad news, at most 3 of our stocks are affected so overall there should still be some growth / positive returns. We keep picking until we have 11 stocks. We then take the growth scores of these 11 stocks and shift them down until the 11th (lowest-ranked) stock reaches a score of 0, then run our weighting algorithm.
 
@@ -199,13 +201,21 @@ We also outperformed the S&P 500 / market during this period, which had returns 
 
 Importantly, we did not optimize our weights or stock picks to maximize returns alone over this period. These were chosen using financial fundamentals and signals for growth. This reduces the risk that our results are overfitted to this period, and makes it more likely that the portfolio performs similarly in other periods. However, since our momentum and Sharpe are based on this period, it's not guaranteed that the same results would occur in the future (i.e. historical results don't guarantee future performance).
 
+</details>
+
 ### What could go wrong
+
+<details>
+<summary><b>Three risks: diversification, company size and momentum</b></summary>
+<br>
 
 - **Not really much diversification:** Although our sector cap limits each sector to 3 stocks, stocks within the same sector tend to be closely correlated, since they're affected by the same industry news and regulation. A single sector can still make up to 40% of the portfolio, so a shock in a sector could reduce returns on much of the portfolio. On top of this, our weighting concentrates investment into the top stocks which further risks the strategy if any of those face poor performance or business problems in the future. Even worse would be a marketwide downturn, since we didn't focus on reducing market risk.
 
 - **Raw company size missing:** One factor that our portfolio doesn't consider is the raw company size through market cap. This means that a penny stock with high momentum could be chosen, but there was no differentiation from a company with magnitudes higher revenue. Thus, if the portfolio ends up carrying too many penny stocks / startups, these funds are a lot more risky, and are much more likely to fail in the future, which could ruin portfolio growth. But from our stock samples and testing, it doesn't seem like a large problem.
 
 - **Momentum can reverse sharply:** we weight momentum the highest, but if the market sentiment shifts on large momentum stocks, historical high return stocks can turn into declining stocks in the future. Since Portfolio A is buy and hold, it would be exposed to the full decline.
+
+</details>
 
 ---
 
@@ -215,11 +225,19 @@ Portfolio B aims for the **lowest risk**, defined as the standard deviation of d
 
 ### Stage 1: Collect the market data
 
+We compare every stock with the S&P 500 over the same three years.
+
+<details>
+<summary><b>How we use the S&P 500</b></summary>
+<br>
+
 We download data of the S&P 500 over the same period as our stock data. The closing prices of the index represent the market and are used to calculate beta.
 
 The period chosen for our historical sampling/data was 2023-10-02 to 2026-09-30. We chose this because this is a long-term, low-risk portfolio. This spans 3 years, and so gives a longer-term picture for statistics we will be using. Also, going further back, we noticed that some stocks were missing data we needed, some may not exist, and their businesses may not be similar to what they are today. 3 years is a good middle ground for how much data we can consider, and it's the same justification for Portfolio A.
 
 We chose the S&P 500 since it is a very broad/diversified, market-cap-weighted index. It also represents the Canada and US markets overall pretty well (where all the stocks are coming from): while all S&P 500 stocks are US-based, the US market makes up the majority of the equity value in these two countries, so it is a reasonable choice, the same justification as for Portfolio A.
+
+</details>
 
 ### Stage 2: Measure every stock
 
@@ -274,15 +292,29 @@ Risk score = 0.3 × (std z-score)
            + 10  × (1 if market cap < $20B CAD)
 ```
 
+<details>
+<summary><b>Why these weights and penalties</b></summary>
+<br>
+
 **Beta is weighted more than standard deviation.** Beta gets the higher weight (0.7 vs 0.3) because it targets market risk, which diversification can't remove by itself. Standard deviation is already reduced later on by our picker and weight optimizer.
 
 **Sudden drops and small companies get very large penalties.** The penalties are just arbitrarily large numbers to guarantee (most of the time) that a crashed or small-cap stock ranks way below the rest of the safer stocks, and will most likely be excluded from our ultimate portfolio. We only penalize the stocks, rather than dropping them from our list, in case future stages still need more stocks to meet minimum portfolio requirements (eg. 10 stock minimum), but these stay on only as a last resort choice.
+
+</details>
 
 ### Stage 4: Pick the stocks
 
 <img src="docs/animations/picker.svg" alt="Example: the safest stock swings 0.90 percent a day alone. Adding Stock A gives 0.86, Stock B 0.71 and Stock C 0.94, so Stock B is added and the search repeats" width="100%">
 
+We start with the lowest-risk stock, then keep adding whichever one makes the whole portfolio calmest.
+
+<details>
+<summary><b>The picking rules</b></summary>
+<br>
+
 We start with the stock that has the lowest risk score. Then, one stock at a time, we add whichever remaining stock gives the lowest standard deviation for the new combined portfolio. Only stocks with a risk score below −0.5 (well below average risk) are considered at first, and at most 4 stocks can be coming from any one sector. The picker keeps adding stocks until no more stocks pass these limits. If that results in less than 10 stocks, the risk score cutoff is loosened in steps of 0.1, so riskier stocks can be considered slowly, and the riskiest stocks are only considered as a last resort to meet portfolio requirements.
+
+</details>
 
 This works because of diversification. When one stock tends to rise as another falls, their movements partly cancel out:
 
@@ -304,7 +336,15 @@ This works because of diversification. When one stock tends to rise as another f
 
 <img src="docs/animations/optimizer.svg" alt="A one year window steps through three years of prices, 24 times. Each time the weights are adjusted to lower the swings, then all 24 results are averaged" width="100%">
 
+The optimizer moves weight between stocks to lower the swings, tested over many one-year periods.
+
+<details>
+<summary><b>How the optimizer works</b></summary>
+<br>
+
 Starting from equal weights, the optimizer tries moving 1% weight from one stock to another. It makes the shift if it lowers overall portfolio volatility, theoretically if it was held over a 1 year period in the past. It keeps on doing this until the weights minimize volatility, computing the optimal weights for that 1 year hold. Then, it shifts by 1 month, to consider a new 1 year period, and does the same thing. Throughout the process, each stock keeps at least 2% weight, no stock can exceed 15%, and no sector can exceed 40%. If the weight change makes the portfolio's annual return (average over our sample) less than the inflation rate, it rejects that change. In the end, the average weights for each stock, as optimized for every 1 year period, is computed, giving final weights.
+
+</details>
 
 <details>
 <summary><b>Why we made these choices</b></summary>
@@ -332,11 +372,21 @@ Starting from equal weights, the optimizer tries moving 1% weight from one stock
 
 Our weighting lowered the daily standard deviation from 0.74% to 0.65% compared to equal weighting, which is about 11% less volatile. Since Portfolio B defines risk as the standard deviation of daily returns, this shows our weighting helps achieve that goal. There was no trade-off in return either which was surprising to us. Our portfolio returned 72.8% over the three years vs 59.6% for equal weighting, which is 13.1 percentage points more. This makes sense since our optimizer moved weight away from the more volatile stocks, and in this period those weren't the best performers either. But we wouldn't expect this in every period or in the future. Normally we'd expect a trade-off, especially with a ticker list that includes more volatile, higher-growth stocks.
 
+<details>
+<summary><b>What the matrix shows, and overfitting</b></summary>
+<br>
+
 Looking at the correlation matrix of our selected stocks, none of the pairs had negative correlations. However, the portfolio includes several pairs with near-zero correlation, such as T.TO and LMT (0.012), RY.TO and MO (0.013), and TD.TO and MO (0.017). Since these stocks barely move together, their price swings partly cancel out, which lowers the portfolio's standard deviation further, showing that our picker captures this effect as intended.
 
 Importantly, we did not optimize our weights to target one period. Instead we optimized them separately over 24 different overlapping one-year windows and averaged the results, so the weights aren't tuned to one specific period. This reduces the risk that our results are overfitted to one singular period, which makes it more likely the portfolio has low volatility in other periods. We also chose our stocks using beta, past crashes and market cap, not standard deviation alone. However, since our statistics and weights all come from this same historical data, historical results don't guarantee future performance.
 
+</details>
+
 ### What could go wrong
+
+<details>
+<summary><b>Risks and limits</b></summary>
+<br>
 
 - **The past may not represent the future:** all of our stats come from 1 period of past data, for simplification. For instance, the data does not include a full market crisis like 2008, which could be good for informing how this portfolio would perform in such a severe downturn, as this is a long-term portfolio and strategy. Our beta-based ranking can reduce this risk but cannot completely remove market risk.
 
@@ -348,12 +398,14 @@ Importantly, we did not optimize our weights to target one period. Instead we op
 
 - **Equal weight selection:** Our picker algorithm uses equal weights to decide stocks to combine into portfolio next. This may overlook stocks that can outperform others at a non-equal weight, or can deliver a better opposite directional benefit when weighted a lower amount. But realistically, it would be really hard to implement dynamic weight considerations here, given portfolio restrictions and an unknown number of stocks we will have in the final portfolio.
 
+</details>
+
 ---
 
 ## What I worked on
 
 - **Growth portfolio:** built the strategy that returned 35.7% a year over the three-year backtest, with a Sharpe ratio of 1.47 against 1.22 for the S&P 500
-- **Low-risk portfolio:** reached 0.65% daily volatility, 35% below the S&P 500
+- **Low-risk portfolio:** reached 0.65% daily volatility, 34% below the S&P 500
 - **Statistics and scoring:** designed a 6-factor growth score, including momentum, Sharpe ratio and revenue growth, and a 4-factor risk score using beta, volatility, crash frequency and market cap
 - **Algorithms:** wrote the Python code that picks eligible stocks, weights them and works out fees within each portfolio's budget
 
