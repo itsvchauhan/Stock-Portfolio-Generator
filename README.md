@@ -302,6 +302,10 @@ Risk score = 0.3 × (std z-score)
 
 </details>
 
+**Every stock's risk score** from the notebook, safest first. The twelve in green made it into Portfolio B. PM and BMY scored well but their sectors already had four stocks. The five bars cut off at 2 had a sudden crash or are small companies, and their real scores are written on top.
+
+<img src="docs/screenshots/risk-scores.png" alt="Bar chart of risk scores for every stock, safest first, with the twelve in Portfolio B in green, led by T.TO, KO and MO" width="100%">
+
 ### Stage 4: Pick the stocks
 
 <img src="docs/animations/picker.svg" alt="Example: the safest stock swings 0.90 percent a day alone. Adding Stock A gives 0.86, Stock B 0.71 and Stock C 0.94, so Stock B is added and the search repeats" width="100%">
